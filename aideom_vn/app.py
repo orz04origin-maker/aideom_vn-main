@@ -40,51 +40,112 @@ except Exception:
 # ============================================================================
 st.set_page_config(
     page_title="AIDEOM-VN | Nguyễn Hoàng Nam",
-    page_icon="🇻🇳",
+    page_icon="◆",
     layout="wide",
     initial_sidebar_state="expanded",
 )
 
-# Bảng màu chủ đạo (cảm hứng cờ Việt Nam: đỏ - vàng, nền sáng học thuật)
-ACCENT = "#d4001f"     # đỏ
-ACCENT2 = "#f4b400"    # vàng
-INK = "#11203a"        # xanh mực
-PALETTE = ["#d4001f", "#f4b400", "#1565c0", "#2e7d32", "#6a1b9a",
-           "#00838f", "#ef6c00", "#5d4037", "#455a64", "#c2185b"]
+# Bảng màu chủ đạo — tông tối "analyst terminal": nền xanh-mực, nhấn hổ phách + ngọc lam
+ACCENT = "#f6b73c"     # hổ phách (amber) — nhấn chính
+ACCENT2 = "#34d3c4"    # ngọc lam (cyan) — nhấn phụ
+INK = "#e7ecf4"        # chữ sáng / phần tử sáng trên nền tối
+PALETTE = ["#f6b73c", "#34d3c4", "#60a5fa", "#a78bfa", "#f472b6",
+           "#34d399", "#fb923c", "#22d3ee", "#facc15", "#f87171"]
+
+# Biểu đồ Plotly dùng nền trong suốt để hoà vào panel tối
+import plotly.io as pio
+_tpl = pio.templates["plotly_dark"]
+_tpl.layout.paper_bgcolor = "rgba(0,0,0,0)"
+_tpl.layout.plot_bgcolor = "rgba(0,0,0,0)"
+_tpl.layout.font.color = "#e7ecf4"
+_tpl.layout.colorway = PALETTE
 
 st.markdown(f"""
 <style>
-    .stApp {{ background-color: #f6f8fb; }}
-    h1, h2, h3, h4 {{ color: {INK}; font-weight: 700; }}
-    /* Sidebar */
+    @import url('https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;700&display=swap');
+
+    :root {{
+        --bg:#0a0e17; --panel:#121826; --card:#161d2e; --line:#263149;
+        --text:#e7ecf4; --muted:#8b97b0; --amber:{ACCENT}; --cyan:{ACCENT2};
+    }}
+    .stApp {{
+        background:
+          radial-gradient(1100px 560px at 82% -12%, rgba(246,183,60,.07), transparent 60%),
+          radial-gradient(900px 480px at -8% 8%, rgba(52,211,196,.06), transparent 55%),
+          #0a0e17;
+    }}
+    h1, h2, h3, h4, h5 {{
+        font-family:'Space Grotesk', sans-serif !important;
+        color:var(--text) !important; font-weight:700; letter-spacing:-.01em;
+    }}
+    .stApp, .stMarkdown p, .stMarkdown li, .stApp label {{ color:var(--text); }}
+
+    /* Sidebar — thanh điều hướng tối, gạch nhấn bên trái khi chọn */
     section[data-testid="stSidebar"] {{
-        background: linear-gradient(180deg, #11203a 0%, #1c2f50 100%);
+        background:#0c1220; border-right:1px solid var(--line);
     }}
-    section[data-testid="stSidebar"] * {{ color: #e8edf5 !important; }}
-    section[data-testid="stSidebar"] .stRadio label {{ font-size: 0.92rem; }}
-    /* Thẻ số liệu */
+    section[data-testid="stSidebar"] * {{ color:var(--text) !important; }}
+    section[data-testid="stSidebar"] .stRadio label {{
+        font-size:.92rem; padding:5px 10px; border-radius:8px;
+        border-left:3px solid transparent; transition:all .15s ease;
+    }}
+    section[data-testid="stSidebar"] .stRadio label:hover {{ background:rgba(255,255,255,.04); }}
+    section[data-testid="stSidebar"] .stRadio label:has(input:checked) {{
+        background:rgba(246,183,60,.10); border-left:3px solid var(--amber);
+    }}
+
+    /* Thẻ số liệu — kiểu bảng điện tử (terminal readout) */
     .metric-card {{
-        background:#ffffff; border-radius:14px; padding:16px 18px;
-        border:1px solid #e6ebf2; box-shadow:0 2px 8px rgba(17,32,58,.05);
+        background:var(--card); border:1px solid var(--line); border-radius:12px;
+        padding:15px 17px; position:relative; overflow:hidden;
     }}
-    .metric-card .label {{ color:#64748b; font-size:.80rem; letter-spacing:.04em;
-        text-transform:uppercase; margin-bottom:4px; }}
-    .metric-card .value {{ color:{INK}; font-size:1.55rem; font-weight:800; }}
-    .metric-card .delta {{ font-size:.80rem; }}
+    .metric-card::before {{
+        content:''; position:absolute; top:0; left:0; right:0; height:2px;
+        background:linear-gradient(90deg, var(--amber), var(--cyan)); opacity:.75;
+    }}
+    .metric-card .label {{
+        color:var(--muted); font-size:.70rem; letter-spacing:.09em;
+        text-transform:uppercase; margin-bottom:6px; font-family:'JetBrains Mono', monospace;
+    }}
+    .metric-card .value {{
+        color:var(--text); font-size:1.5rem; font-weight:700;
+        font-family:'JetBrains Mono', monospace; line-height:1.2;
+    }}
+    .metric-card .delta {{ font-size:.76rem; font-family:'JetBrains Mono', monospace; }}
+
     /* Hộp thông tin sinh viên */
     .student-box {{
-        background: rgba(255,255,255,.08); border:1px solid rgba(244,180,0,.45);
-        border-radius:12px; padding:12px 14px; margin-top:8px;
+        background:var(--panel); border:1px solid var(--line);
+        border-radius:12px; padding:13px 15px; margin-top:10px;
     }}
-    .student-box .nm {{ font-weight:800; color:#f4b400 !important; font-size:1.02rem; }}
-    .student-box .row {{ font-size:.85rem; opacity:.95; margin-top:2px; }}
-    .badge {{ display:inline-block; background:{ACCENT}; color:#fff !important;
-        border-radius:999px; padding:2px 10px; font-size:.72rem; font-weight:700; }}
-    .policy {{ background:#fff7ed; border-left:4px solid {ACCENT2};
-        border-radius:8px; padding:12px 16px; margin:8px 0; }}
-    .stTabs [data-baseweb="tab-list"] {{ gap:4px; }}
-    .stTabs [data-baseweb="tab"] {{ background:#eef2f8; border-radius:8px 8px 0 0; }}
-    .stTabs [aria-selected="true"] {{ background:{ACCENT}; color:#fff; }}
+    .student-box .nm {{
+        font-family:'Space Grotesk', sans-serif; font-weight:700;
+        color:var(--amber) !important; font-size:1.05rem;
+    }}
+    .student-box .row {{ font-size:.83rem; color:var(--muted) !important; margin-top:3px; }}
+    .badge {{
+        display:inline-block; background:transparent; color:var(--cyan) !important;
+        border:1px solid var(--cyan); border-radius:6px; padding:2px 9px;
+        font-size:.66rem; font-weight:600; letter-spacing:.12em;
+        font-family:'JetBrains Mono', monospace;
+    }}
+    .policy {{
+        background:rgba(52,211,196,.05); border-left:3px solid var(--cyan);
+        border-radius:8px; padding:13px 17px; margin:8px 0; color:var(--text);
+    }}
+
+    /* Tabs */
+    .stTabs [data-baseweb="tab-list"] {{ gap:4px; border-bottom:1px solid var(--line); }}
+    .stTabs [data-baseweb="tab"] {{ background:transparent; color:var(--muted); border-radius:8px 8px 0 0; }}
+    .stTabs [aria-selected="true"] {{
+        background:var(--panel); color:var(--amber) !important; border-bottom:2px solid var(--amber);
+    }}
+
+    /* Bảng & đường kẻ hài hoà nền tối */
+    [data-testid="stDataFrame"], [data-testid="stTable"] {{
+        border:1px solid var(--line); border-radius:10px;
+    }}
+    hr {{ border-color:var(--line); }}
 </style>
 """, unsafe_allow_html=True)
 
@@ -97,7 +158,7 @@ def card(label, value, delta=None, color=ACCENT):
 
 
 def section(title, sub=""):
-    s = f"<span style='color:#64748b;font-weight:400;font-size:.95rem'> — {sub}</span>" if sub else ""
+    s = f"<span style='color:#8b97b0;font-weight:400;font-size:.95rem'> — {sub}</span>" if sub else ""
     st.markdown(f"### {title}{s}", unsafe_allow_html=True)
 
 
@@ -185,24 +246,26 @@ REGION_SHORT = ["TDMNPB", "ĐBSH", "BTB&DHMT", "TN", "ĐNB", "ĐBSCL"]
 # SIDEBAR — MỤC LỤC + THÔNG TIN SINH VIÊN
 # ============================================================================
 st.sidebar.markdown(
-    "<div style='font-size:1.35rem;font-weight:900;color:#f4b400 !important'>🇻🇳 AIDEOM-VN</div>"
-    "<div style='font-size:.78rem;opacity:.85;margin-bottom:6px'>Vietnam Economic Decision Support System</div>",
+    "<div style='font-family:Space Grotesk,sans-serif;font-size:1.4rem;font-weight:700;"
+    "color:#e7ecf4;letter-spacing:-.01em'>AIDEOM<span style='color:#f6b73c'>·</span>VN</div>"
+    "<div style='font-family:JetBrains Mono,monospace;font-size:.68rem;letter-spacing:.06em;"
+    "color:#8b97b0;margin:2px 0 8px'>VIETNAM ECONOMIC DECISION SUPPORT</div>",
     unsafe_allow_html=True)
 
 PAGES = [
-    "🏠 Trang chủ",
-    "🌱 Bài 1 · Cobb-Douglas mở rộng",
-    "💰 Bài 2 · LP ngân sách số",
-    "📊 Bài 3 · Chỉ số ưu tiên 10 ngành",
-    "🗺️ Bài 4 · LP phân bổ ngành-vùng",
-    "🎯 Bài 5 · MIP chọn 15 dự án",
-    "🏆 Bài 6 · TOPSIS xếp hạng 6 vùng",
-    "🌐 Bài 7 · NSGA-II đa mục tiêu",
-    "⏳ Bài 8 · Tối ưu động 2026-2035",
-    "👷 Bài 9 · Lao động & AI",
-    "🎲 Bài 10 · Quy hoạch ngẫu nhiên 2 GĐ",
-    "🤖 Bài 11 · Q-learning RL",
-    "🧠 Bài 12 · AIDEOM-VN tích hợp",
+    "Trang chủ",
+    "Bài 1 · Cobb-Douglas mở rộng",
+    "Bài 2 · LP ngân sách số",
+    "Bài 3 · Chỉ số ưu tiên 10 ngành",
+    "Bài 4 · LP phân bổ ngành-vùng",
+    "Bài 5 · MIP chọn 15 dự án",
+    "Bài 6 · TOPSIS xếp hạng 6 vùng",
+    "Bài 7 · NSGA-II đa mục tiêu",
+    "Bài 8 · Tối ưu động 2026-2035",
+    "Bài 9 · Lao động & AI",
+    "Bài 10 · Quy hoạch ngẫu nhiên 2 GĐ",
+    "Bài 11 · Q-learning RL",
+    "Bài 12 · AIDEOM-VN tích hợp",
 ]
 choice = st.sidebar.radio("MỤC LỤC", PAGES, label_visibility="visible")
 
@@ -223,7 +286,7 @@ def render_home():
     st.markdown(
         f"<h1 style='margin-bottom:0'>AIDEOM-VN <span style='color:{ACCENT}'>·</span> "
         "Hệ thống hỗ trợ ra quyết định kinh tế số</h1>"
-        "<p style='color:#475569;font-size:1.05rem;margin-top:4px'>"
+        "<p style='color:#8b97b0;font-size:1.05rem;margin-top:4px'>"
         "Mô hình ra quyết định phát triển kinh tế Việt Nam trong kỉ nguyên AI — "
         "tích hợp 12 bài tối ưu hoá, MCDM, đa mục tiêu, ngẫu nhiên và học tăng cường.</p>",
         unsafe_allow_html=True)
@@ -236,7 +299,7 @@ def render_home():
     with c4: card("Đóng góp KH-CN/GDP", "2,49%", "1,68% trực tiếp + 0,81% lan toả", INK)
 
     st.divider()
-    section("📚 Bản đồ 12 bài tập theo 4 cấp độ")
+    section("Bản đồ 12 bài tập theo 4 cấp độ")
     tiers = pd.DataFrame({
         "Cấp độ": ["DỄ", "DỄ", "DỄ", "TRUNG BÌNH", "TRUNG BÌNH", "TRUNG BÌNH",
                    "KHÁ KHÓ", "KHÁ KHÓ", "KHÁ KHÓ", "KHÓ", "KHÓ", "KHÓ"],
@@ -262,8 +325,8 @@ def render_home():
     st.dataframe(tiers, use_container_width=True, hide_index=True, height=460)
 
     st.divider()
-    section("🗃️ Dữ liệu gốc Việt Nam 2020-2025", "3 bộ dữ liệu thực tế")
-    t1, t2, t3 = st.tabs(["📈 Vĩ mô 2020-2025", "🏭 10 ngành 2024", "🗺️ 6 vùng 2024"])
+    section("Dữ liệu gốc Việt Nam 2020-2025", "3 bộ dữ liệu thực tế")
+    t1, t2, t3 = st.tabs(["Vĩ mô 2020-2025", "10 ngành 2024", "6 vùng 2024"])
     with t1:
         st.dataframe(MACRO, use_container_width=True, hide_index=True)
         fig = make_subplots(specs=[[{"secondary_y": True}]])
@@ -271,7 +334,7 @@ def render_home():
                     marker_color=ACCENT, opacity=.85)
         fig.add_trace(go.Scatter(x=MACRO.year, y=MACRO.D_digital_pct, name="Kinh tế số/GDP (%)",
                       mode="lines+markers", line=dict(color=ACCENT2, width=3)), secondary_y=True)
-        fig.update_layout(height=360, template="plotly_white",
+        fig.update_layout(height=360, template="plotly_dark",
                           title="GDP và tỷ trọng kinh tế số")
         fig.update_yaxes(title_text="GDP (ngh.tỷ VND)", secondary_y=False)
         fig.update_yaxes(title_text="Kinh tế số/GDP (%)", secondary_y=True)
@@ -283,7 +346,7 @@ def render_home():
                          hover_name="sector_name_vi", color_continuous_scale="RdYlGn",
                          labels={"ai_readiness_0_100": "AI Readiness",
                                  "growth_rate_2024_pct": "Tăng trưởng 2024 (%)"})
-        fig.update_layout(height=380, template="plotly_white",
+        fig.update_layout(height=380, template="plotly_dark",
                           title="10 ngành: AI readiness × Tăng trưởng (kích thước = lao động)")
         st.plotly_chart(fig, use_container_width=True)
     with t3:
@@ -291,19 +354,19 @@ def render_home():
         fig = px.bar(REGIONS, x="region_name_vi", y="ai_readiness_0_100",
                      color="digital_index_0_100", color_continuous_scale="Reds",
                      labels={"region_name_vi": "", "ai_readiness_0_100": "AI Readiness"})
-        fig.update_layout(height=360, template="plotly_white",
+        fig.update_layout(height=360, template="plotly_dark",
                           title="Mức sẵn sàng AI của 6 vùng kinh tế-xã hội")
         st.plotly_chart(fig, use_container_width=True)
 
     st.divider()
-    section("🏛️ Khung chính sách tham chiếu")
+    section("Khung chính sách tham chiếu")
     policy_box(
         "<b>Nghị quyết 57-NQ/TW</b> (2024) — đột phá phát triển KHCN, ĐMST & chuyển đổi số · "
         "<b>QĐ 749/QĐ-TTg</b> — Chương trình Chuyển đổi số quốc gia · "
         "<b>QĐ 127/QĐ-TTg</b> — Chiến lược quốc gia về AI đến 2030 · "
         "<b>QĐ 411/QĐ-TTg</b> — Chiến lược kinh tế số & xã hội số · "
         "<b>Cam kết COP26</b> — phát thải ròng bằng 0 vào 2050.")
-    st.caption("👉 Chọn từng bài ở **MỤC LỤC** bên trái. Mỗi bài gồm: Bối cảnh · Mô hình "
+    st.caption("Chọn từng bài ở **MỤC LỤC** bên trái. Mỗi bài gồm: Bối cảnh · Mô hình "
                "toán học · Kết quả (tương tác) · Thảo luận chính sách.")
 
 
@@ -327,7 +390,7 @@ def cobb_compute(a, b, g, d, th):
 
 
 def render_bai1():
-    st.title("🌱 Bài 1 · Hàm sản xuất Cobb-Douglas mở rộng với AI và số hoá")
+    st.title("Bài 1 · Hàm sản xuất Cobb-Douglas mở rộng với AI và số hoá")
     policy_box("<b>Bối cảnh:</b> GDP 2024 đạt 11.511,9 ngh.tỷ VND (+7,09%); năng suất lao động "
                "245 tr.VND/người (2025); KH-CN đóng góp 2,49% GDP. Câu hỏi: mô hình hoá nền kinh tế "
                "bằng Cobb-Douglas mở rộng có thêm số hoá D, năng lực AI và vốn nhân lực H — yếu tố "
@@ -335,7 +398,7 @@ def render_bai1():
     st.latex(r"Y_t = A_t\,K_t^{\alpha} L_t^{\beta} D_t^{\gamma} AI_t^{\delta} H_t^{\theta},"
              r"\quad \alpha+\beta+\gamma+\delta+\theta = 1")
 
-    st.sidebar.markdown("**⚙️ Hệ số co giãn (Bài 1)**")
+    st.sidebar.markdown("**Hệ số co giãn (Bài 1)**")
     a = st.sidebar.slider("α — vốn vật chất K", 0.0, 0.6, 0.33, 0.01)
     b = st.sidebar.slider("β — lao động L", 0.0, 0.6, 0.42, 0.01)
     g = st.sidebar.slider("γ — số hoá D", 0.0, 0.3, 0.10, 0.01)
@@ -358,14 +421,14 @@ def render_bai1():
     with col1:
         fig = px.line(x=yrs, y=A, markers=True, labels={"x": "Năm", "y": "TFP Aₜ"})
         fig.update_traces(line_color=ACCENT, line_width=3)
-        fig.update_layout(height=320, template="plotly_white", title="Năng suất nhân tố tổng hợp Aₜ")
+        fig.update_layout(height=320, template="plotly_dark", title="Năng suất nhân tố tổng hợp Aₜ")
         st.plotly_chart(fig, use_container_width=True)
     with col2:
         fig = go.Figure()
         fig.add_bar(x=yrs, y=Y, name="Y thực tế", marker_color=INK, opacity=.8)
         fig.add_trace(go.Scatter(x=yrs, y=Yhat, name="Ŷ dự báo (Ā)",
                       mode="lines+markers", line=dict(color=ACCENT2, width=3)))
-        fig.update_layout(height=320, template="plotly_white", title="Ŷ dự báo vs Y thực tế")
+        fig.update_layout(height=320, template="plotly_dark", title="Ŷ dự báo vs Y thực tế")
         st.plotly_chart(fig, use_container_width=True)
 
     section("1.4.3 · Phân rã tăng trưởng (Δln) 2020-2025")
@@ -382,7 +445,7 @@ def render_bai1():
     with cc2:
         fig = px.bar(dfc, x="Yếu tố", y="Tỷ trọng (%)", color="Yếu tố",
                      color_discrete_sequence=PALETTE)
-        fig.update_layout(height=320, template="plotly_white", showlegend=False,
+        fig.update_layout(height=320, template="plotly_dark", showlegend=False,
                           title="Tỷ trọng đóng góp tăng trưởng")
         st.plotly_chart(fig, use_container_width=True)
 
@@ -419,13 +482,13 @@ def solve_bai2(budget=100.0, x3_min=20.0, tech_share=0.35,
 
 
 def render_bai2():
-    st.title("💰 Bài 2 · LP phân bổ ngân sách số (4 hạng mục)")
+    st.title("Bài 2 · LP phân bổ ngân sách số (4 hạng mục)")
     policy_box("<b>Bối cảnh (QĐ 749/QĐ-TTg):</b> phân bổ 100.000 tỷ VND năm 2026 cho hạ tầng số (x₁), "
                "AI & dữ liệu (x₂), nhân lực số (x₃), R&D công nghệ (x₄) nhằm tối đa hoá tăng GDP kỳ vọng.")
     st.latex(r"\max Z = 0{,}85x_1 + 1{,}20x_2 + 0{,}95x_3 + 1{,}35x_4")
     st.caption("s.t. Σx ≤ B · x₁≥25 · x₂≥15 · x₃≥20 · x₄≥10 · x₂+x₄ ≥ 35%·Σx")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 2)**")
+    st.sidebar.markdown("**Tham số (Bài 2)**")
     budget = st.sidebar.slider("Ngân sách tổng B (ngh.tỷ)", 100, 160, 100, 5)
     x3min = st.sidebar.slider("Sàn nhân lực số x₃ ≥", 20, 40, 20, 1)
     tech = st.sidebar.slider("Tỷ trọng công nghệ chiến lược", 0.25, 0.55, 0.35, 0.05)
@@ -433,7 +496,7 @@ def render_bai2():
     res = solve_bai2(budget, x3min, tech)
     labels = ["x₁ Hạ tầng số", "x₂ AI & dữ liệu", "x₃ Nhân lực số", "x₄ R&D"]
     if not res.success:
-        st.error("❌ Bài toán KHÔNG khả thi với cấu hình hiện tại (vd: x₃ quá cao so với ngân sách).")
+        st.error("Bài toán KHÔNG khả thi với cấu hình hiện tại (vd: x₃ quá cao so với ngân sách).")
         return
     x = res.x
     c1, c2, c3 = st.columns(3)
@@ -447,7 +510,7 @@ def render_bai2():
         st.dataframe(dfx, use_container_width=True, hide_index=True)
         fig = px.pie(dfx, names="Hạng mục", values="Phân bổ (ngh.tỷ)", hole=.45,
                      color_discrete_sequence=PALETTE)
-        fig.update_layout(height=300, template="plotly_white", title="Cơ cấu phân bổ tối ưu")
+        fig.update_layout(height=300, template="plotly_dark", title="Cơ cấu phân bổ tối ưu")
         st.plotly_chart(fig, use_container_width=True)
     with col2:
         section("2.4.2 · Giá đối ngẫu (shadow price)")
@@ -459,7 +522,7 @@ def render_bai2():
         if sp_budget is not None:
             st.metric("Shadow price ràng buộc ngân sách", f"{sp_budget:.3f}",
                       help="Tăng 1 ngh.tỷ ngân sách → Z* tăng thêm bấy nhiêu")
-            st.info(f"💡 Mỗi **1 tỷ VND** ngân sách tăng thêm → GDP kỳ vọng tăng ~**{sp_budget:.2f} tỷ VND**. "
+            st.info(f"Mỗi **1 tỷ VND** ngân sách tăng thêm → GDP kỳ vọng tăng ~**{sp_budget:.2f} tỷ VND**. "
                     "Đây là cận trên hợp lý của chi phí cơ hội của vốn công.")
         section("2.4.3 · Độ nhạy Z*(B)")
         Bs = np.arange(100, 161, 5)
@@ -467,17 +530,17 @@ def render_bai2():
               for B in Bs]
         fig = px.line(x=Bs, y=Zs, markers=True, labels={"x": "Ngân sách B", "y": "Z*"})
         fig.update_traces(line_color=ACCENT, line_width=3)
-        fig.update_layout(height=240, template="plotly_white")
+        fig.update_layout(height=240, template="plotly_dark")
         st.plotly_chart(fig, use_container_width=True)
 
     section("2.4.4 · Ưu tiên nhân lực số: x₃ ≥ 30")
     r30 = solve_bai2(budget, 30, tech)
     if r30.success:
-        st.success(f"✅ Vẫn khả thi. Z* = **{-r30.fun:.2f}** "
+        st.success(f"Vẫn khả thi. Z* = **{-r30.fun:.2f}** "
                    f"(thay đổi {(-r30.fun)-(-solve_bai2(budget,20,tech).fun):+.2f} so với x₃≥20). "
                    "Ưu tiên nhân lực số làm giảm nhẹ Z* do đẩy vốn khỏi R&D hệ số cao.")
     else:
-        st.error("❌ Không khả thi khi x₃ ≥ 30 với ngân sách hiện tại.")
+        st.error("Không khả thi khi x₃ ≥ 30 với ngân sách hiện tại.")
 
     policy_discussion(2)
 
@@ -496,12 +559,12 @@ def priority_scores(weights, w_risk):
 
 
 def render_bai3():
-    st.title("📊 Bài 3 · Chỉ số ưu tiên ngành (10 ngành)")
+    st.title("Bài 3 · Chỉ số ưu tiên ngành (10 ngành)")
     policy_box("<b>Bối cảnh:</b> ngành nào nên đẩy mạnh chuyển đổi số & AI trước để tạo hiệu ứng lan toả "
                "tối đa? Xây dựng chỉ số ưu tiên định lượng từ 7 tiêu chí (chuẩn hoá min-max, đảo dấu Rủi ro).")
     st.latex(r"Priority_i = a_1 G + a_2 P + a_3 Spill + a_4 Exp + a_5 Emp + a_6 AI - a_7 Risk")
 
-    st.sidebar.markdown("**⚙️ Trọng số (Bài 3)**")
+    st.sidebar.markdown("**Trọng số (Bài 3)**")
     a1 = st.sidebar.slider("a₁ Tăng trưởng", 0.0, 0.4, 0.15, 0.01)
     a2 = st.sidebar.slider("a₂ Năng suất", 0.0, 0.4, 0.15, 0.01)
     a3 = st.sidebar.slider("a₃ Lan toả", 0.0, 0.4, 0.20, 0.01)
@@ -523,12 +586,12 @@ def render_bai3():
     with c2:
         fig = px.bar(df.sort_values("Priority"), x="Priority", y="sector_name_vi",
                      orientation="h", color="Priority", color_continuous_scale="RdYlGn")
-        fig.update_layout(height=400, template="plotly_white", yaxis_title="",
+        fig.update_layout(height=400, template="plotly_dark", yaxis_title="",
                           title="Chỉ số ưu tiên ngành")
         st.plotly_chart(fig, use_container_width=True)
 
     top3 = df.head(3)["sector_name_vi"].tolist()
-    st.success(f"🏆 **Top-3 ưu tiên:** {', '.join(top3)}")
+    st.success(f"**Top-3 ưu tiên:** {', '.join(top3)}")
 
     section("3.4.3 · Độ nhạy theo trọng số AI Readiness (a₆)")
     a6_range = np.arange(0.05, 0.41, 0.05)
@@ -541,7 +604,7 @@ def render_bai3():
     fig = px.imshow(heat.T, x=[f"{v:.2f}" for v in a6_range],
                     y=SECTORS.sector_name_vi, color_continuous_scale="Reds",
                     labels={"x": "Trọng số a₆ (AI)", "y": "", "color": "Priority"}, aspect="auto")
-    fig.update_layout(height=380, template="plotly_white", title="Heatmap độ nhạy Priority theo a₆")
+    fig.update_layout(height=380, template="plotly_dark", title="Heatmap độ nhạy Priority theo a₆")
     st.plotly_chart(fig, use_container_width=True)
 
     section("3.4.4 · So sánh 'Định hướng tăng trưởng' vs 'Bao trùm'")
@@ -600,20 +663,20 @@ def solve_bai4(equity=True, lam=0.70, total=50000, floor=5000, cap=12000,
 
 
 def render_bai4():
-    st.title("🗺️ Bài 4 · LP phân bổ ngân sách số ngành-vùng")
+    st.title("Bài 4 · LP phân bổ ngân sách số ngành-vùng")
     policy_box("<b>Bối cảnh (QĐ 411/QĐ-TTg):</b> phân bổ 50.000 tỷ VND cho 6 vùng × 4 hạng mục "
                "(I-hạ tầng, D-CĐS DN, AI, H-nhân lực) tối đa hoá GDP gain nhưng bảo đảm công bằng vùng.")
     st.latex(r"\max Z=\sum_r\sum_j \beta_{j,r}x_{j,r}\;;\;\; "
              r"D_r+\gamma x_{D,r}\ge \lambda\max_r(D_r+\gamma x_{D,r})")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 4)**")
+    st.sidebar.markdown("**Tham số (Bài 4)**")
     lam = st.sidebar.slider("λ — ngưỡng công bằng C5", 0.0, 0.9, 0.70, 0.05)
     cap = st.sidebar.slider("Trần ngân sách/vùng (ngh.tỷ)", 9000, 15000, 12000, 500)
 
     res = solve_bai4(True, lam, cap=cap)
     res_no = solve_bai4(False, cap=cap)
     if not res.success:
-        st.error("❌ Không khả thi — thử giảm λ hoặc tăng trần vùng. "
+        st.error("Không khả thi — thử giảm λ hoặc tăng trần vùng. "
                  f"(Lưu ý: với λ≈0,70 và D thấp ở Tây Nguyên/Bắc, ràng buộc công bằng có thể vô nghiệm; "
                  "đây là 'bẫy khả thi' có chủ đích trong đề bài.)")
         return
@@ -635,12 +698,12 @@ def render_bai4():
         fig = px.imshow(X, x=items, y=REGION_SHORT, color_continuous_scale="Reds",
                         text_auto=".0f", aspect="auto",
                         labels={"color": "ngh.tỷ VND"})
-        fig.update_layout(height=360, template="plotly_white", title="Phân bổ x[vùng, hạng mục]")
+        fig.update_layout(height=360, template="plotly_dark", title="Phân bổ x[vùng, hạng mục]")
         st.plotly_chart(fig, use_container_width=True)
 
     region_total = X.sum(1)
     top_r = REGIONS.region_name_vi.values[np.argmax(region_total)]
-    st.success(f"🏆 Vùng nhận nhiều ngân sách nhất: **{top_r}** ({region_total.max():,.0f} ngh.tỷ). "
+    st.success(f"Vùng nhận nhiều ngân sách nhất: **{top_r}** ({region_total.max():,.0f} ngh.tỷ). "
                f"Hạng mục nổi bật toàn quốc: **{items[int(np.argmax(X.sum(0)))]}**.")
 
     section("4.4.4 · So sánh có / không ràng buộc công bằng")
@@ -649,7 +712,7 @@ def render_bai4():
                         "Có công bằng": X.sum(1), "Bỏ công bằng": Xno.sum(1)})
     fig = px.bar(cmp, x="Vùng", y=["Có công bằng", "Bỏ công bằng"], barmode="group",
                  color_discrete_sequence=[ACCENT, "#94a3b8"])
-    fig.update_layout(height=320, template="plotly_white", title="Tổng ngân sách mỗi vùng")
+    fig.update_layout(height=320, template="plotly_dark", title="Tổng ngân sách mỗi vùng")
     st.plotly_chart(fig, use_container_width=True)
 
     policy_discussion(4)
@@ -707,19 +770,19 @@ def solve_bai5(total=80000, y1y2=80000, force_p1p2=False):
 
 
 def render_bai5():
-    st.title("🎯 Bài 5 · MIP lựa chọn dự án chuyển đổi số (15 dự án)")
+    st.title("Bài 5 · MIP lựa chọn dự án chuyển đổi số (15 dự án)")
     policy_box("<b>Bối cảnh:</b> 15 dự án ứng cử, ngân sách 80.000 tỷ VND (2026-2030). Chọn tập dự án tối "
                "đa hoá lợi ích NPV với ràng buộc loại trừ, tiên quyết, cân đối lĩnh vực và số lượng 7≤Σy≤11.")
     solver_name = "PuLP/CBC" if HAS_PULP else "scipy.optimize.milp"
     st.caption(f"Giải bằng **{solver_name}** · biến nhị phân yᵢ ∈ {{0,1}}")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 5)**")
+    st.sidebar.markdown("**Tham số (Bài 5)**")
     total = st.sidebar.slider("Ngân sách tổng 5 năm (ngh.tỷ)", 60000, 120000, 80000, 5000)
     force = st.sidebar.checkbox("Bắt buộc cả P1 & P2 (redundancy)", False)
 
     xv, Z = solve_bai5(total, force_p1p2=force)
     if xv is None:
-        st.error("❌ Bài toán không khả thi với cấu hình hiện tại.")
+        st.error("Bài toán không khả thi với cấu hình hiện tại.")
         return
     sel = PROJ[xv > 0.5].copy()
     cost = sel.C.sum()
@@ -731,7 +794,7 @@ def render_bai5():
 
     section("5.4.1 · Danh mục dự án được chọn")
     show = PROJ.copy()
-    show["Được chọn"] = np.where(xv > 0.5, "✅", "—")
+    show["Được chọn"] = np.where(xv > 0.5, "Có", "—")
     show["B/C"] = (show.B / show.C).round(2)
     st.dataframe(show[["Mã", "Tên", "C", "B", "B/C", "Được chọn"]],
                  use_container_width=True, hide_index=True, height=420)
@@ -740,7 +803,7 @@ def render_bai5():
                      color_discrete_map={True: ACCENT, False: "#94a3b8"},
                      labels={"C": "Chi phí (tỷ)", "B": "Lợi ích NPV (tỷ)", "color": "Chọn"})
     fig.update_traces(textposition="top center", marker_size=12)
-    fig.update_layout(height=380, template="plotly_white", title="Chi phí × Lợi ích NPV (15 dự án)")
+    fig.update_layout(height=380, template="plotly_dark", title="Chi phí × Lợi ích NPV (15 dự án)")
     st.plotly_chart(fig, use_container_width=True)
 
     section("5.4.3 · Bắt buộc cả P1 & P2 (redundancy)")
@@ -751,7 +814,7 @@ def render_bai5():
                    f"(giảm **{base-Z2:,.0f}** tỷ so với {base:,.0f}). Redundancy 2 trung tâm dữ liệu "
                    "có chi phí cơ hội rõ rệt vì cả hai cùng chiếm ngân sách lớn.")
     else:
-        st.error("❌ Không khả thi khi ép cả P1 & P2.")
+        st.error("Không khả thi khi ép cả P1 & P2.")
 
     policy_discussion(5)
 
@@ -789,11 +852,11 @@ def entropy_weights():
 
 
 def render_bai6():
-    st.title("🏆 Bài 6 · TOPSIS xếp hạng 6 vùng theo mức sẵn sàng AI")
+    st.title("Bài 6 · TOPSIS xếp hạng 6 vùng theo mức sẵn sàng AI")
     policy_box("<b>Bối cảnh (QĐ 127/QĐ-TTg):</b> chọn vùng triển khai trung tâm AI & sandbox dữ liệu trước. "
                "Áp dụng TOPSIS (chuẩn hoá vector, khoảng cách tới phương án lý tưởng tốt/xấu).")
 
-    st.sidebar.markdown("**⚙️ Trọng số TOPSIS (Bài 6)**")
+    st.sidebar.markdown("**Trọng số TOPSIS (Bài 6)**")
     use_entropy = st.sidebar.checkbox("Dùng trọng số Entropy (khách quan)", False)
     w_default = np.array([0.10, 0.10, 0.15, 0.20, 0.15, 0.15, 0.05, 0.10])
     w_ai = st.sidebar.slider("Trọng số AI Readiness", 0.05, 0.40, 0.20, 0.05)
@@ -817,7 +880,7 @@ def render_bai6():
     with c2:
         fig = px.bar(df.sort_values("C*"), x="C*", y="region_name_vi", orientation="h",
                      color="C*", color_continuous_scale="Reds")
-        fig.update_layout(height=320, template="plotly_white", yaxis_title="",
+        fig.update_layout(height=320, template="plotly_dark", yaxis_title="",
                           title="Hệ số gần gũi C* (càng cao càng ưu tiên)")
         st.plotly_chart(fig, use_container_width=True)
         # so sánh chuyên gia vs entropy
@@ -825,11 +888,11 @@ def render_bai6():
         comp = pd.DataFrame({"Vùng": REGION_SHORT, "Chuyên gia": Cd, "Entropy": Ce})
         fig2 = px.line(comp, x="Vùng", y=["Chuyên gia", "Entropy"], markers=True,
                        color_discrete_sequence=[ACCENT, INK])
-        fig2.update_layout(height=260, template="plotly_white", title="6.4.2 · So sánh trọng số")
+        fig2.update_layout(height=260, template="plotly_dark", title="6.4.2 · So sánh trọng số")
         st.plotly_chart(fig2, use_container_width=True)
 
     top3 = df.head(3)["region_name_vi"].tolist()
-    st.success(f"🏆 **3 vùng đặt trung tâm AI (QĐ 127):** {', '.join(top3)}")
+    st.success(f"**3 vùng đặt trung tâm AI (QĐ 127):** {', '.join(top3)}")
 
     section("6.4.3 · Độ nhạy theo trọng số AI Readiness")
     rng = np.arange(0.10, 0.41, 0.05)
@@ -842,7 +905,7 @@ def render_bai6():
     for i in range(6):
         fig.add_trace(go.Scatter(x=rng, y=ranks[:, i], mode="lines+markers",
                                  name=REGION_SHORT[i], line=dict(color=PALETTE[i])))
-    fig.update_layout(height=320, template="plotly_white", xaxis_title="Trọng số AI Readiness",
+    fig.update_layout(height=320, template="plotly_dark", xaxis_title="Trọng số AI Readiness",
                       yaxis_title="C*", title="Ổn định Top-3 khi tăng w_AI")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -902,7 +965,7 @@ def run_nsga2(n=4000):
 
 
 def render_bai7():
-    st.title("🌐 Bài 7 · Tối ưu đa mục tiêu Pareto (NSGA-II)")
+    st.title("Bài 7 · Tối ưu đa mục tiêu Pareto (NSGA-II)")
     policy_box("<b>Bối cảnh:</b> phát triển kinh tế số đồng thời 4 mục tiêu xung đột — (1) tăng trưởng GDP, "
                "(2) bao trùm (giảm Gini), (3) môi trường (COP26), (4) an ninh dữ liệu. Nghiệm là <b>tập "
                "Pareto</b>, không phải một điểm tối ưu duy nhất.")
@@ -923,14 +986,14 @@ def render_bai7():
                             labels={"x": "f₁ GDP", "y": "f₂ Gini", "z": "f₃ Phát thải", "color": "f₄"},
                             color_continuous_scale="RdYlGn_r")
         fig.update_traces(marker_size=4)
-        fig.update_layout(height=420, template="plotly_white", title="Biên Pareto (f₁,f₂,f₃)")
+        fig.update_layout(height=420, template="plotly_dark", title="Biên Pareto (f₁,f₂,f₃)")
         st.plotly_chart(fig, use_container_width=True)
     with col2:
         dpc = pd.DataFrame({"f₁ Tăng trưởng": f1, "f₂ Bao trùm": f2,
                             "f₃ Môi trường": f3, "f₄ An ninh": f4})
         fig = px.parallel_coordinates(dpc, color="f₁ Tăng trưởng",
                                       color_continuous_scale="Reds")
-        fig.update_layout(height=420, template="plotly_white", title="Parallel coordinates 4 mục tiêu")
+        fig.update_layout(height=420, template="plotly_dark", title="Parallel coordinates 4 mục tiêu")
         st.plotly_chart(fig, use_container_width=True)
 
     section("7.4.3 · Nghiệm thoả hiệp (TOPSIS trên tập Pareto)")
@@ -957,7 +1020,7 @@ def render_bai7():
                  use_container_width=True, hide_index=True)
     dg = (f1[fmax] - f1[idx]) / f1[idx] * 100
     di = (f2[fmax] - f2[idx]) / abs(f2[idx]) * 100
-    st.info(f"💡 **Chi phí cơ hội:** nghiệm tăng trưởng cao nhất hơn nghiệm thoả hiệp {dg:+.1f}% GDP "
+    st.info(f"**Chi phí cơ hội:** nghiệm tăng trưởng cao nhất hơn nghiệm thoả hiệp {dg:+.1f}% GDP "
             f"nhưng xấu đi {di:+.1f}% về bao trùm (Gini). Đánh đổi tăng trưởng ↔ công bằng là rõ rệt.")
 
     policy_discussion(7)
@@ -1013,12 +1076,12 @@ def solve_bai8(rho=0.97, shock=False, strategy="optimize"):
 
 
 def render_bai8():
-    st.title("⏳ Bài 8 · Tối ưu động phân bổ liên thời gian 2026-2035")
+    st.title("Bài 8 · Tối ưu động phân bổ liên thời gian 2026-2035")
     policy_box("<b>Bối cảnh (Đại hội XIII):</b> thiết kế quỹ đạo phân bổ vốn 10 năm tối đa hoá phúc lợi "
                "xã hội chiết khấu, có động học tích luỹ K/D/AI/H và cập nhật TFP nội sinh.")
     st.latex(r"\max \sum_{t} \rho^{t}\,\ln C_t \quad s.t.\quad C_t+\sum I_{j,t}\le Y_t")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 8)**")
+    st.sidebar.markdown("**Tham số (Bài 8)**")
     rho = st.sidebar.slider("ρ — hệ số chiết khấu", 0.85, 0.99, 0.97, 0.01)
     shock = st.sidebar.checkbox("Cú sốc 2028 (−8% Y, kiểu bão Yagi)", False)
 
@@ -1037,7 +1100,7 @@ def render_bai8():
     for s, (r, cl), col in zip(series, pos, PALETTE):
         fig.add_trace(go.Scatter(x=yrs, y=s, mode="lines+markers",
                       line=dict(color=col, width=2.5), showlegend=False), row=r, col=cl)
-    fig.update_layout(height=460, template="plotly_white")
+    fig.update_layout(height=460, template="plotly_dark")
     st.plotly_chart(fig, use_container_width=True)
 
     section("8.3.4 · So sánh chiến lược đầu tư")
@@ -1047,7 +1110,7 @@ def render_bai8():
                         "Phúc lợi W": [W, W_even, W_front]})
     fig = px.bar(cmp, x="Chiến lược", y="Phúc lợi W", color="Chiến lược",
                  color_discrete_sequence=PALETTE)
-    fig.update_layout(height=300, template="plotly_white", showlegend=False)
+    fig.update_layout(height=300, template="plotly_dark", showlegend=False)
     st.plotly_chart(fig, use_container_width=True)
 
     policy_discussion(8)
@@ -1092,19 +1155,19 @@ def solve_bai9(budget=30000, cap5pct=False):
 
 
 def render_bai9():
-    st.title("👷 Bài 9 · Tác động AI tới thị trường lao động")
+    st.title("Bài 9 · Tác động AI tới thị trường lao động")
     policy_box("<b>Bối cảnh (ILO/OECD 2024):</b> 30-50% việc làm Việt Nam có nguy cơ tự động hoá nhưng AI "
                "cũng tạo việc mới. Phân bổ 30.000 tỷ cho 8 ngành (x_AI, x_H) tối đa hoá NetJob ròng, "
                "ràng buộc NetJobᵢ≥0 và Displacedᵢ ≤ RetrainCapᵢ.")
     st.latex(r"NetJob_i = a_{1i}x^{AI}_i + b_{1i}x^{H}_i - c_{1i}\,risk_i\,x^{AI}_i \ge 0")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 9)**")
+    st.sidebar.markdown("**Tham số (Bài 9)**")
     budget = st.sidebar.slider("Ngân sách (ngh.tỷ)", 20000, 50000, 30000, 5000)
     cap5 = st.sidebar.checkbox("Ràng buộc: mất ≤ 5% LĐ/ngành (9.4.4)", False)
 
     res, cAI, cH = solve_bai9(budget, cap5)
     if not res.success:
-        st.error("❌ Không khả thi với ràng buộc hiện tại (vd: ràng buộc 5% quá chặt cho ngành rủi ro cao).")
+        st.error("Không khả thi với ràng buộc hiện tại (vd: ràng buộc 5% quá chặt cho ngành rủi ro cao).")
         return
     xAI = res.x[:8]; xH = res.x[8:]
     NewJob = A1 * xAI; Upgrade = B1 * xH
@@ -1124,7 +1187,7 @@ def render_bai9():
     with c2:
         fig = px.bar(df9, x="Ngành", y=["x_AI", "x_H"], barmode="stack",
                      color_discrete_sequence=[ACCENT, ACCENT2])
-        fig.update_layout(height=340, template="plotly_white", title="Phân bổ x_AI vs x_H")
+        fig.update_layout(height=340, template="plotly_dark", title="Phân bổ x_AI vs x_H")
         st.plotly_chart(fig, use_container_width=True)
 
     section("9.4.3 · Luồng dịch chuyển lao động (Sankey)")
@@ -1137,7 +1200,7 @@ def render_bai9():
         node=dict(label=labels, pad=14, thickness=14,
                   color=PALETTE[:8] + ["#2e7d32", "#1565c0", "#d4001f"]),
         link=dict(source=src, target=tgt, value=val)))
-    fig.update_layout(height=420, template="plotly_white", title="Luồng lao động 8 ngành")
+    fig.update_layout(height=420, template="plotly_dark", title="Luồng lao động 8 ngành")
     st.plotly_chart(fig, use_container_width=True)
 
     section("9.4.2 · Ngưỡng đào tạo tối thiểu ngành CN chế biến chế tạo")
@@ -1148,7 +1211,7 @@ def render_bai9():
             f"phần bù để giữ NetJob≥0. Mô hình tự cân đối qua ràng buộc Displaced ≤ RetrainCap.")
 
     if cap5:
-        st.warning("⚠️ Ràng buộc 'mất ≤ 5% LĐ/ngành' siết mạnh các ngành rủi ro cao (Tài chính-NH, "
+        st.warning("Ràng buộc 'mất ≤ 5% LĐ/ngành' siết mạnh các ngành rủi ro cao (Tài chính-NH, "
                    "CN chế biến) → giảm dư địa đầu tư AID, tổng NetJob thấp hơn nhưng an sinh tốt hơn.")
 
     policy_discussion(9)
@@ -1250,7 +1313,7 @@ def bai10_metrics():
 
 
 def render_bai10():
-    st.title("🎲 Bài 10 · Quy hoạch ngẫu nhiên hai giai đoạn")
+    st.title("Bài 10 · Quy hoạch ngẫu nhiên hai giai đoạn")
     policy_box("<b>Bối cảnh:</b> Việt Nam độ mở thương mại ~180% GDP → tăng trưởng phụ thuộc kịch bản toàn "
                "cầu. Quyết định GĐ1 'here-and-now' (≤65.000 tỷ, giữ 15.000 tỷ dự phòng) trước khi biết kịch "
                "bản; GĐ2 'recourse' điều chỉnh theo 4 kịch bản (lạc quan/cơ sở/bi quan/khủng hoảng).")
@@ -1278,18 +1341,18 @@ def render_bai10():
     with c2:
         fig = px.bar(dfx, x="Hạng mục", y=["SP (stochastic)", "EV (kỳ vọng)"],
                      barmode="group", color_discrete_sequence=[ACCENT, "#94a3b8"])
-        fig.update_layout(height=320, template="plotly_white", title="Phân bổ GĐ1")
+        fig.update_layout(height=320, template="plotly_dark", title="Phân bổ GĐ1")
         st.plotly_chart(fig, use_container_width=True)
 
     dh = x_sp[3] - x_ev[3]
-    st.info(f"💡 Lời giải SP đầu tư nhân lực H {'**nhiều hơn**' if dh>0 else 'khác'} EV "
+    st.info(f"Lời giải SP đầu tư nhân lực H {'**nhiều hơn**' if dh>0 else 'khác'} EV "
             f"({dh:+,.0f} ngh.tỷ): H là 'hàng hoá bảo hiểm' — trong kịch bản khủng hoảng β_H cao nhất (1,10) "
             "và H còn mở khoá năng lực AI GĐ2 (ràng buộc y_AI ≤ 0,5·x_H).")
 
     section("10.5.3 · Phân rã giá trị: WS ≥ RP ≥ EEV")
     fig = go.Figure(go.Bar(x=["EEV", "RP (SP)", "WS"], y=[EEV, RP, WS],
                            marker_color=["#94a3b8", ACCENT, "#2e7d32"], text=[f"{v:,.0f}" for v in [EEV, RP, WS]]))
-    fig.update_layout(height=320, template="plotly_white", title="EEV ≤ RP ≤ WS",
+    fig.update_layout(height=320, template="plotly_dark", title="EEV ≤ RP ≤ WS",
                       yaxis_title="GDP gain kỳ vọng")
     st.plotly_chart(fig, use_container_width=True)
 
@@ -1354,13 +1417,13 @@ def eval_policy(Q, mode, seed=1, episodes=200):
 
 
 def render_bai11():
-    st.title("🤖 Bài 11 · Q-learning cho chính sách kinh tế thích nghi")
+    st.title("Bài 11 · Q-learning cho chính sách kinh tế thích nghi")
     policy_box("<b>Bối cảnh:</b> nền kinh tế = môi trường, chính sách = hành động, phần thưởng = phúc lợi xã "
                "hội. MDP 81 trạng thái (3⁴) × 5 hành động ngân sách. <i>Lưu ý: AI hỗ trợ chứ không thay thế "
                "trách nhiệm chính trị.</i>")
     st.latex(r"R_t = 0{,}40\,\Delta GDP - 0{,}25\,\Delta U - 0{,}20\,Cyber - 0{,}15\,Emission")
 
-    st.sidebar.markdown("**⚙️ Tham số (Bài 11)**")
+    st.sidebar.markdown("**Tham số (Bài 11)**")
     episodes = st.sidebar.select_slider("Số episode huấn luyện", [2000, 4000, 8000], 4000)
     gamma = st.sidebar.slider("γ — discount", 0.80, 0.99, 0.95, 0.01)
 
@@ -1380,14 +1443,14 @@ def render_bai11():
         fig = px.line(x=np.arange(len(curve)), y=curve,
                       labels={"x": "Episode", "y": "Reward (trượt 50)"})
         fig.update_traces(line_color=ACCENT, line_width=2)
-        fig.update_layout(height=320, template="plotly_white", title="Learning curve Q-learning")
+        fig.update_layout(height=320, template="plotly_dark", title="Learning curve Q-learning")
         st.plotly_chart(fig, use_container_width=True)
     with col2:
         cmp = pd.DataFrame({"Chính sách": ["π*", "a1", "a3", "random"],
                             "Reward": [rq, r1, r3, rr]})
         fig = px.bar(cmp, x="Chính sách", y="Reward", color="Chính sách",
                      color_discrete_sequence=[ACCENT, "#1565c0", "#6a1b9a", "#94a3b8"])
-        fig.update_layout(height=320, template="plotly_white", showlegend=False,
+        fig.update_layout(height=320, template="plotly_dark", showlegend=False,
                           title="So sánh phần thưởng")
         st.plotly_chart(fig, use_container_width=True)
 
@@ -1453,14 +1516,14 @@ def m345_scenario(profile, budget=50000):
 
 
 def render_bai12():
-    st.title("🧠 Bài 12 · Đồ án tích hợp AIDEOM-VN")
+    st.title("Bài 12 · Đồ án tích hợp AIDEOM-VN")
     policy_box("<b>Đồ án tổng kết:</b> tích hợp <b>6 module</b> (M1 Dự báo · M2 Sẵn sàng số · M3 Phân bổ · "
                "M4 Lao động · M5 Rủi ro · M6 Dashboard) thành hệ hỗ trợ ra quyết định, so sánh "
                "<b>5 kịch bản chính sách</b> S1-S5. Tổ chức theo 4 tab dưới đây.")
 
     tab1, tab2, tab3, tab4 = st.tabs(
-        ["📊 Tổng quan (M1+M2)", "🗺️ Phân bổ (M3)",
-         "⚖️ So sánh kịch bản (M4)", "🚨 Cảnh báo rủi ro (M5+M6)"])
+        ["Tổng quan (M1+M2)", "Phân bổ (M3)",
+         "So sánh kịch bản (M4)", "Cảnh báo rủi ro (M5+M6)"])
 
     # ---------- TAB 1: Tổng quan = M1 + M2 ----------
     with tab1:
@@ -1473,7 +1536,7 @@ def render_bai12():
         fig = go.Figure()
         fig.add_trace(go.Scatter(x=[2025] + yrs, y=[Y0] + list(Yf), mode="lines+markers",
                       line=dict(color=ACCENT, width=3), name="GDP dự báo"))
-        fig.update_layout(height=320, template="plotly_white", title="Quỹ đạo GDP 2025-2030")
+        fig.update_layout(height=320, template="plotly_dark", title="Quỹ đạo GDP 2025-2030")
         st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Module M2 — Bản đồ mức sẵn sàng số (TOPSIS)")
@@ -1485,7 +1548,7 @@ def render_bai12():
         with c2:
             fig = px.bar(m2.sort_values("C*"), x="C*", y="region_name_vi", orientation="h",
                          color="C*", color_continuous_scale="Reds")
-            fig.update_layout(height=320, template="plotly_white", yaxis_title="",
+            fig.update_layout(height=320, template="plotly_dark", yaxis_title="",
                               title="Xếp hạng sẵn sàng AI 6 vùng")
             st.plotly_chart(fig, use_container_width=True)
 
@@ -1524,7 +1587,7 @@ def render_bai12():
         with c2:
             fig = px.imshow(X, x=["I", "D", "AI", "H"], y=REGION_SHORT, text_auto=".0f",
                             color_continuous_scale="Reds", aspect="auto")
-            fig.update_layout(height=360, template="plotly_white",
+            fig.update_layout(height=360, template="plotly_dark",
                               title=f"Heatmap phân bổ tối ưu — M3 (λ={lam_max:.3f})"
                               if lam_max is not None else "Heatmap phân bổ tối ưu — M3")
             st.plotly_chart(fig, use_container_width=True)
@@ -1553,12 +1616,12 @@ def render_bai12():
         with c1:
             fig = px.bar(dfk, x="Kịch bản", y="GDP_gain", color="Kịch bản",
                          color_discrete_sequence=PALETTE, title="GDP gain theo kịch bản")
-            fig.update_layout(height=320, template="plotly_white", showlegend=False)
+            fig.update_layout(height=320, template="plotly_dark", showlegend=False)
             st.plotly_chart(fig, use_container_width=True)
         with c2:
             fig = px.bar(dfk, x="Kịch bản", y="NetJob", color="Kịch bản",
                          color_discrete_sequence=PALETTE, title="NetJob ròng theo kịch bản")
-            fig.update_layout(height=320, template="plotly_white", showlegend=False)
+            fig.update_layout(height=320, template="plotly_dark", showlegend=False)
             st.plotly_chart(fig, use_container_width=True)
         # radar so sánh đa chiều
         cats = ["GDP_gain", "Digital", "Inclusion", "NetJob"]
@@ -1568,7 +1631,7 @@ def render_bai12():
             vals = [kpi["GDP_gain"], kpi["Digital"], kpi["Inclusion"], kpi["NetJob"] / 10]
             fig.add_trace(go.Scatterpolar(r=vals + [vals[0]], theta=cats + [cats[0]],
                           name=name, line=dict(color=PALETTE[i])))
-        fig.update_layout(height=420, template="plotly_white",
+        fig.update_layout(height=420, template="plotly_dark",
                           title="Radar đa chiều 5 kịch bản (NetJob/10 để cùng thang)")
         st.plotly_chart(fig, use_container_width=True)
 
@@ -1578,7 +1641,7 @@ def render_bai12():
         risk_rows = []
         for name, prof in SCENARIOS.items():
             kpi = m345_scenario(prof)
-            level = "🔴 Cao" if kpi["Risk"] > 50 else ("🟡 Trung bình" if kpi["Risk"] > 30 else "🟢 Thấp")
+            level = "Cao" if kpi["Risk"] > 50 else ("Trung bình" if kpi["Risk"] > 30 else "Thấp")
             risk_rows.append({"Kịch bản": name, "Chỉ số rủi ro": round(kpi["Risk"], 1),
                               "Bao trùm": round(kpi["Inclusion"], 1), "Cảnh báo": level})
         dfr = pd.DataFrame(risk_rows)
@@ -1589,13 +1652,13 @@ def render_bai12():
             fig = px.scatter(dfr, x="Chỉ số rủi ro", y="Bao trùm", text="Kịch bản",
                              color="Chỉ số rủi ro", color_continuous_scale="RdYlGn_r", size_max=20)
             fig.update_traces(textposition="top center", marker_size=16)
-            fig.update_layout(height=340, template="plotly_white", title="Rủi ro × Bao trùm")
+            fig.update_layout(height=340, template="plotly_dark", title="Rủi ro × Bao trùm")
             st.plotly_chart(fig, use_container_width=True)
 
         st.subheader("Module M6 — Dashboard khuyến nghị chính sách")
         best = max(SCENARIOS, key=lambda n: m345_scenario(SCENARIOS[n])["GDP_gain"]
                    - 0.5 * m345_scenario(SCENARIOS[n])["Risk"] + m345_scenario(SCENARIOS[n])["Inclusion"])
-        st.success(f"🏆 **Khuyến nghị AIDEOM-VN:** kịch bản **{best}** đạt cân bằng tốt nhất giữa "
+        st.success(f"**Khuyến nghị AIDEOM-VN:** kịch bản **{best}** đạt cân bằng tốt nhất giữa "
                    "tăng trưởng GDP, mức rủi ro chấp nhận được và tính bao trùm xã hội.")
         policy_box("<b>Cảnh báo & khuyến nghị tự động:</b> "
                    "• S1 (Truyền thống) — rủi ro thấp nhưng động lực số yếu, khó đạt 30% KTS/GDP 2030. "
